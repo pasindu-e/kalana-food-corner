@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalana Food Corner — Fresh Food, Every Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    /* ─── Design tokens ─────────────────────────────────────── */
+    :root {
+      --green:        #16a34a;
+      --green-dark:   #15803d;
+      --green-deeper: #0a3d22;
+      --green-light:  #f0fdf4;
+      --green-mid:    #dcfce7;
+      --green-text:   #166534;
+      --white:        #ffffff;
+      --gray-bg:      #f8fafc;
+      --ink:          #111827;
+      --body:         #374151;
+      --muted:        #6b7280;
+      --border:       #e5e7eb;
+      --border-green: rgba(22, 163, 74, 0.15);
+      --radius-sm:    0.5rem;
+      --radius:       0.75rem;
+      --radius-lg:    1rem;
+    }
+
+    /* ─── Reset ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ─── Navbar ─────────────────────────────────────────────── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      height: 64px;
+      display: flex; align-items: center;
+      padding: 0 5%;
+      gap: 2rem;
+    }
+    .nav-logo {
+      display: flex; align-items: center;
+      flex-shrink: 0;
+    }
+    .nav-logo-img {
+      height: 114px; width: auto;
+      /* white text readable on white navbar */
+      filter: drop-shadow(0 0 1px rgba(0,0,0,0.25)) drop-shadow(0 0 1px rgba(0,0,0,0.15));
+    }
+    .nav-links {
+      display: flex; gap: 1.75rem; list-style: none;
+      margin-left: auto;
+    }
+    .nav-links a {
+      font-size: 14px; font-weight: 500; color: var(--body);
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-nav {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--green); color: var(--white);
+      padding: 0.5rem 1.1rem; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 600; border: none;
+      transition: background 0.15s;
+    }
+    .btn-nav:hover { background: var(--green-dark); color: var(--white); }
+    .hamburger {
+      display: none; background: none; border: none;
+      font-size: 1.4rem; color: var(--ink); padding: 4px;
+    }
+
+    /* mobile nav drawer */
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 5%;
+      gap: 0.25rem;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a {
+      padding: 0.6rem 0; font-size: 15px; font-weight: 500;
+      color: var(--body); border-bottom: 1px solid var(--border);
+    }
+    .mobile-nav a:last-child { border-bottom: none; }
+    .mobile-nav a:hover { color: var(--green); }
+
+    /* ─── Hero ───────────────────────────────────────────────── */
+    .hero {
+      background: var(--white);
+      padding: 5rem 5% 4rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green-mid); color: var(--green-text);
+      border-radius: 100px; padding: 5px 14px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      margin-bottom: 1.75rem;
+    }
+    .hero-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+    .hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800; color: var(--ink);
+      line-height: 1.15; text-wrap: balance;
+      margin-bottom: 1.1rem;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero p {
+      font-size: 17px; color: var(--muted);
+      max-width: 520px; margin: 0 auto 2.25rem;
+      line-height: 1.72;
+    }
+    .hero-actions {
+      display: flex; gap: 12px; justify-content: center;
+      flex-wrap: wrap; margin-bottom: 3.5rem;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green); color: var(--white);
+      padding: 0.78rem 1.75rem; border-radius: var(--radius);
+      font-weight: 600; font-size: 15px; border: none;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover {
+      background: var(--green-dark); color: var(--white);
+      box-shadow: 0 4px 16px rgba(22,163,74,0.25);
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--white); color: var(--ink);
+      padding: 0.78rem 1.75rem; border-radius: var(--radius);
+      font-weight: 600; font-size: 15px;
+      border: 1.5px solid var(--border);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--green); color: var(--green); }
+
+    /* Category quick-nav inside hero */
+    .hero-cats {
+      display: flex; gap: 12px; justify-content: center;
+      flex-wrap: wrap;
+    }
+    .hero-cat {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 6px; padding: 0.9rem 1.15rem;
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: var(--radius); cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      min-width: 80px; text-decoration: none; color: var(--body);
+    }
+    .hero-cat:hover {
+      border-color: var(--green); background: var(--green-light);
+      color: var(--green-text);
+    }
+    .hero-cat-emoji { font-size: 1.75rem; line-height: 1; }
+    .hero-cat-label { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+
+    /* ─── Stats bar ─────────────────────────────────────────── */
+    .stats-bar {
+      background: var(--green-light);
+      border-bottom: 1px solid var(--border-green);
+      padding: 1.5rem 5%;
+      display: flex; justify-content: center; gap: 0;
+    }
+    .stat {
+      flex: 1; max-width: 200px;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 0 1.5rem;
+      border-right: 1px solid var(--border-green);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.75rem; font-weight: 800;
+      color: var(--green); line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ─── Section base ──────────────────────────────────────── */
+    .section { padding: 4.5rem 5%; }
+    .section-alt { background: var(--green-light); }
+    .section-white { background: var(--white); }
+    .section-head { margin-bottom: 2.5rem; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--green);
+      margin-bottom: 0.5rem;
+    }
+    .section-h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.5rem, 2.8vw, 2rem);
+      font-weight: 800; color: var(--ink);
+      line-height: 1.25; text-wrap: balance;
+      margin-bottom: 0.5rem;
+    }
+    .section-sub { font-size: 15px; color: var(--muted); max-width: 480px; line-height: 1.7; }
+
+    /* ─── Category scroll ───────────────────────────────────── */
+    .cat-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+    .cat-scroll {
+      display: flex; gap: 8px; padding: 0 5%;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--green-light); border: 1.5px solid var(--border-green);
+      border-radius: 100px; padding: 6px 16px;
+      font-size: 13px; font-weight: 600; color: var(--green-text);
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .cat-pill:hover, .cat-pill.active {
+      background: var(--green); color: var(--white); border-color: var(--green);
+    }
+
+    /* ─── Product grid ──────────────────────────────────────── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.1rem;
+    }
+    .product-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg); overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .product-card:hover {
+      border-color: var(--border-green);
+      box-shadow: 0 8px 28px rgba(22,163,74,0.08);
+      transform: translateY(-3px);
+    }
+    .product-thumb {
+      height: 140px; background: var(--green-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+    }
+    .product-body { padding: 1rem 1rem 1.1rem; }
+    .product-tag {
+      display: inline-block;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--green-text);
+      background: var(--green-mid); padding: 2px 8px;
+      border-radius: 100px; margin-bottom: 0.4rem;
+    }
+    .product-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700; font-size: 14.5px; color: var(--ink);
+      margin-bottom: 0.2rem;
+    }
+    .product-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 0.75rem; }
+    .product-row { display: flex; align-items: center; justify-content: space-between; }
+    .product-price {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800; font-size: 1.05rem; color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+    .product-unit { font-size: 11px; color: var(--muted); font-weight: 400; }
+    .add-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--green); color: var(--white);
+      border: none; display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; transition: background 0.15s, transform 0.12s;
+    }
+    .add-btn:hover { background: var(--green-dark); transform: scale(1.08); }
+
+    /* ─── Why choose us ─────────────────────────────────────── */
+    .why-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem;
+    }
+    .why-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.75rem;
+      transition: border-color 0.18s;
+    }
+    .why-card:hover { border-color: var(--border-green); }
+    .why-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--green-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.1rem;
+    }
+    .why-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700; font-size: 1rem; color: var(--ink);
+      margin-bottom: 0.45rem;
+    }
+    .why-desc { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+    /* ─── About ─────────────────────────────────────────────── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    .about-visual {
+      border-radius: var(--radius-lg);
+      background: var(--green-light);
+      border: 1.5px solid var(--border-green);
+      height: 340px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .about-inner { text-align: center; }
+    .about-logo-box {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 900; font-size: 24px; color: var(--white);
+      margin: 0 auto 1rem;
+    }
+    .about-store-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700; font-size: 1.1rem; color: var(--ink);
+    }
+    .about-since { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .metrics { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 2rem; }
+    .m-item { border-left: 3px solid var(--green); padding-left: 0.9rem; }
+    .m-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.45rem; font-weight: 800; color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+    .m-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .about-body p { font-size: 15px; color: var(--muted); line-height: 1.78; margin-bottom: 1rem; }
+
+    /* ─── Contact ───────────────────────────────────────────── */
+    .contact-band {
+      background: var(--green);
+      padding: 2.5rem 5%;
+      color: var(--white);
+    }
+    .contact-band-inner {
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .contact-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800; font-size: 1.35rem; color: var(--white);
+      margin-bottom: 0.25rem;
+    }
+    .contact-subtext { font-size: 14px; color: rgba(255,255,255,0.75); }
+    .contact-details { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+    .contact-item-lbl {
+      font-size: 10.5px; text-transform: uppercase;
+      letter-spacing: 0.1em; color: rgba(255,255,255,0.6);
+      font-weight: 600; margin-bottom: 3px;
+    }
+    .contact-item-val { font-size: 14px; color: var(--white); font-weight: 500; }
+
+    /* ─── Footer ────────────────────────────────────────────── */
+    .footer {
+      background: var(--green-deeper);
+      color: rgba(232,245,238,0.9);
+      padding: 3rem 5% 2rem;
+    }
+    .footer-top {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap;
+      gap: 2.5rem; margin-bottom: 2.5rem;
+    }
+    .footer-logo-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700; font-size: 15px; color: var(--white);
+    }
+    .footer-logo-tag { font-size: 10.5px; color: rgba(255,255,255,0.38); }
+    .footer-desc {
+      font-size: 13px; color: rgba(232,245,238,0.5);
+      max-width: 260px; margin-top: 0.75rem; line-height: 1.65;
+    }
+    .footer-cols { display: flex; gap: 3.5rem; flex-wrap: wrap; }
+    .footer-col h6 {
+      font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      color: rgba(232,245,238,0.4); margin-bottom: 0.9rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+    .footer-col a { font-size: 13px; color: rgba(232,245,238,0.65); transition: color 0.15s; }
+    .footer-col a:hover { color: #86efac; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 1.5rem;
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .footer-bottom p { font-size: 12px; color: rgba(232,245,238,0.3); }
+
+    /* ─── Responsive ────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hamburger { display: block; margin-left: auto; }
+      .nav-right { gap: 0.5rem; }
+      .why-grid { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .about-visual { height: 200px; }
+      .section { padding: 3rem 1.25rem; }
+      .hero { padding: 3.5rem 1.25rem 2.5rem; }
+      .stats-bar { padding: 1.25rem; gap: 0; }
+      .stat { padding: 0 1rem; }
+      .contact-details { gap: 1.5rem; }
+    }
+    @media (max-width: 600px) {
+      .why-grid { grid-template-columns: 1fr; }
+      .stats-bar { flex-wrap: wrap; justify-content: flex-start; }
+      .stat { border-right: none; border-bottom: 1px solid var(--border-green); padding: 0.75rem 0; width: 50%; flex: none; align-items: flex-start; }
+      .hero-cats { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 4px; }
+      .hero-cats::-webkit-scrollbar { display: none; }
+      .metrics { gap: 1.25rem; }
+      .footer-cols { gap: 2rem; }
+    }
+    @media (max-width: 480px) {
+      .nav { padding: 0 1rem; }
+      .cat-scroll { padding: 0 1rem; }
+      .stats-bar { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Navbar ──────────────────────────────────────────────── -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <img src="img/logo-new.png" alt="Kalana Food Corner" class="nav-logo-img">
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <a href="login.html" class="btn-nav">
+      <i class="bi bi-grid-3x3-gap-fill"></i>
+      Staff Portal
+    </a>
+  </div>
+</nav>
+
+<!-- mobile nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#">Home</a>
+  <a href="#menu">Menu</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+  <a href="login.html" style="color:var(--green);font-weight:600;">Staff Portal →</a>
+</div>
+
+<!-- ─── Hero ────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    Open Now — Fresh Stock Every Day
+  </div>
+  <h1>Your Neighbourhood<br><span>Food Corner</span></h1>
+  <p>Quality groceries, fresh produce, and everyday essentials — all under one roof, right in your community.</p>
+  <div class="hero-actions">
+    <a href="#menu" class="btn-primary">
+      <i class="bi bi-basket2-fill"></i> Browse Menu
+    </a>
+    <a href="#about" class="btn-secondary">
+      <i class="bi bi-info-circle"></i> Our Story
+    </a>
+  </div>
+
+  <!-- Category quick-links -->
+  <div class="hero-cats">
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🥦</span>
+      <span class="hero-cat-label">Vegetables</span>
+    </a>
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🍎</span>
+      <span class="hero-cat-label">Fruits</span>
+    </a>
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🥛</span>
+      <span class="hero-cat-label">Dairy</span>
+    </a>
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🍞</span>
+      <span class="hero-cat-label">Bakery</span>
+    </a>
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🍗</span>
+      <span class="hero-cat-label">Meat</span>
+    </a>
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🐟</span>
+      <span class="hero-cat-label">Seafood</span>
+    </a>
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🧃</span>
+      <span class="hero-cat-label">Beverages</span>
+    </a>
+    <a href="#menu" class="hero-cat">
+      <span class="hero-cat-emoji">🌶️</span>
+      <span class="hero-cat-label">Spices</span>
+    </a>
+  </div>
+</section>
+
+<!-- ─── Stats bar ─────────────────────────────────────────── -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-val">500+</div>
+    <div class="stat-lbl">Products in store</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">8 AM</div>
+    <div class="stat-lbl">Opens daily</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">7 Days</div>
+    <div class="stat-lbl">Always open</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">100%</div>
+    <div class="stat-lbl">Fresh guaranteed</div>
+  </div>
+</div>
+
+<!-- ─── Category filter strip ───────────────────────────────── -->
+<div class="cat-bar">
+  <div class="cat-scroll">
+    <button class="cat-pill active">🌟 All Items</button>
+    <button class="cat-pill">🥦 Vegetables</button>
+    <button class="cat-pill">🍎 Fruits</button>
+    <button class="cat-pill">🥛 Dairy</button>
+    <button class="cat-pill">🍞 Bakery</button>
+    <button class="cat-pill">🍗 Meat</button>
+    <button class="cat-pill">🐟 Seafood</button>
+    <button class="cat-pill">🧃 Beverages</button>
+    <button class="cat-pill">🍫 Snacks</button>
+    <button class="cat-pill">🌶️ Spices</button>
+    <button class="cat-pill">🧴 Personal Care</button>
+  </div>
+</div>
+
+<!-- ─── Menu / Products ──────────────────────────────────────── -->
+<section class="section section-white" id="menu">
+  <div class="section-head">
+    <span class="eyebrow">Popular Items</span>
+    <h2 class="section-h2">Fresh Picks This Week</h2>
+    <p class="section-sub">Handpicked quality products at the best prices — updated weekly.</p>
+  </div>
+  <div class="product-grid">
+
+    <div class="product-card">
+      <div class="product-thumb">🥦</div>
+      <div class="product-body">
+        <span class="product-tag">Vegetables</span>
+        <div class="product-name">Fresh Broccoli</div>
+        <div class="product-desc">Farm-fresh, harvested daily</div>
+        <div class="product-row">
+          <div class="product-price">Rs 120 <span class="product-unit">/ 500g</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-thumb">🍎</div>
+      <div class="product-body">
+        <span class="product-tag">Fruits</span>
+        <div class="product-name">Apple — Fuji</div>
+        <div class="product-desc">Crisp, sweet, imported</div>
+        <div class="product-row">
+          <div class="product-price">Rs 350 <span class="product-unit">/ kg</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-thumb">🥛</div>
+      <div class="product-body">
+        <span class="product-tag">Dairy</span>
+        <div class="product-name">Full Cream Milk</div>
+        <div class="product-desc">Local farm, pasteurized</div>
+        <div class="product-row">
+          <div class="product-price">Rs 95 <span class="product-unit">/ litre</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-thumb">🍞</div>
+      <div class="product-body">
+        <span class="product-tag">Bakery</span>
+        <div class="product-name">Whole Grain Loaf</div>
+        <div class="product-desc">Baked fresh every morning</div>
+        <div class="product-row">
+          <div class="product-price">Rs 180 <span class="product-unit">/ loaf</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-thumb">🐟</div>
+      <div class="product-body">
+        <span class="product-tag">Seafood</span>
+        <div class="product-name">Tuna Fillet</div>
+        <div class="product-desc">Ocean-fresh, cleaned &amp; ready</div>
+        <div class="product-row">
+          <div class="product-price">Rs 580 <span class="product-unit">/ kg</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-thumb">🥚</div>
+      <div class="product-body">
+        <span class="product-tag">Poultry</span>
+        <div class="product-name">Free Range Eggs</div>
+        <div class="product-desc">Cage-free, nutrient rich</div>
+        <div class="product-row">
+          <div class="product-price">Rs 55 <span class="product-unit">/ 6 pack</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-thumb">🧃</div>
+      <div class="product-body">
+        <span class="product-tag">Beverages</span>
+        <div class="product-name">Mango Juice</div>
+        <div class="product-desc">100% natural, no added sugar</div>
+        <div class="product-row">
+          <div class="product-price">Rs 165 <span class="product-unit">/ 1L</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-thumb">🌶️</div>
+      <div class="product-body">
+        <span class="product-tag">Spices</span>
+        <div class="product-name">Ceylon Cinnamon</div>
+        <div class="product-desc">True Ceylon origin, aromatic</div>
+        <div class="product-row">
+          <div class="product-price">Rs 220 <span class="product-unit">/ 100g</span></div>
+          <button class="add-btn" aria-label="Add"><i class="bi bi-plus"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Why choose us ────────────────────────────────────────── -->
+<section class="section section-alt">
+  <div class="section-head">
+    <span class="eyebrow">Why Choose Us</span>
+    <h2 class="section-h2">Our Promise to You</h2>
+    <p class="section-sub">Three things we commit to every single day.</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">🌿</div>
+      <div class="why-title">Always Fresh</div>
+      <p class="why-desc">Every product on our shelves is checked daily. Produce that doesn't meet our standard never reaches you.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">💰</div>
+      <div class="why-title">Best Value</div>
+      <p class="why-desc">We work directly with local farmers to cut the middlemen — real savings passed on to you, every day.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🤝</div>
+      <div class="why-title">Community First</div>
+      <p class="why-desc">Built for this neighbourhood — local produce, local pride, local people. That's who we serve.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── About ─────────────────────────────────────────────────── -->
+<section class="section section-white" id="about">
+  <div class="about-grid">
+    <div class="about-visual">
+      <div class="about-inner">
+        <div class="about-logo-box">KF</div>
+        <div class="about-store-name">Kalana Food Corner</div>
+        <div class="about-since">Serving the community since 2018</div>
+      </div>
+    </div>
+    <div class="about-body">
+      <span class="eyebrow">Our Story</span>
+      <h2 class="section-h2">From a Small Corner to a Community Staple</h2>
+      <p>Kalana Food Corner started as a modest corner shop with a single goal: make fresh, quality food accessible to every household in the neighbourhood. Over the years we've grown our range, our team, and our relationships with trusted local suppliers.</p>
+      <p>Today we stock over 500 products across groceries, produce, dairy, bakery, and household essentials — all curated for quality and value, powered by our own POS system to serve you faster.</p>
+      <div class="metrics">
+        <div class="m-item"><div class="m-val">2018</div><div class="m-lbl">Year Founded</div></div>
+        <div class="m-item"><div class="m-val">500+</div><div class="m-lbl">Products in store</div></div>
+        <div class="m-item"><div class="m-val">7 Days</div><div class="m-lbl">Always open</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Contact band ─────────────────────────────────────────── -->
+<div class="contact-band" id="contact">
+  <div class="contact-band-inner">
+    <div>
+      <div class="contact-heading">Open Every Day, 8 AM – 9 PM</div>
+      <div class="contact-subtext">Come visit us — we'd love to serve you</div>
+    </div>
+    <div class="contact-details">
+      <div>
+        <div class="contact-item-lbl">Address</div>
+        <div class="contact-item-val">Kalana Road, Colombo, Sri Lanka</div>
+      </div>
+      <div>
+        <div class="contact-item-lbl">Phone</div>
+        <div class="contact-item-val">+94 77 000 0000</div>
+      </div>
+      <div>
+        <div class="contact-item-lbl">Hours</div>
+        <div class="contact-item-val">Mon – Sun: 8:00 AM – 9:00 PM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Footer ───────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-top">
+    <div>
+      <a href="index.html" class="nav-logo">
+        <img src="img/logo.png" alt="Kalana Food Corner" style="height:48px;width:auto;">
+      </a>
+      <p class="footer-desc">Your trusted neighbourhood food store — quality and freshness, every single day.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h6>Shop</h6>
+        <ul>
+          <li><a href="#">Vegetables &amp; Fruits</a></li>
+          <li><a href="#">Dairy &amp; Eggs</a></li>
+          <li><a href="#">Bakery</a></li>
+          <li><a href="#">Meat &amp; Seafood</a></li>
+          <li><a href="#">Snacks &amp; Beverages</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h6>About</h6>
+        <ul>
+          <li><a href="#about">Our Story</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h6>Staff</h6>
+        <ul>
+          <li><a href="login.html">Staff Login</a></li>
+          <li><a href="login.html">POS System</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 Kalana Food Corner. All rights reserved.</p>
+    <p>Powered by Kalana POS System v2.4</p>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav toggle
+  const hamburger  = document.getElementById('hamburger');
+  const mobileNav  = document.getElementById('mobileNav');
+  hamburger.addEventListener('click', () => {
+    mobileNav.classList.toggle('open');
+    hamburger.querySelector('i').className =
+      mobileNav.classList.contains('open') ? 'bi bi-x' : 'bi bi-list';
+  });
+  // Close on link click
+  mobileNav.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      hamburger.querySelector('i').className = 'bi bi-list';
+    });
+  });
+
+  // Category pill filter
+  document.querySelectorAll('.cat-pill').forEach(p => {
+    p.addEventListener('click', function() {
+      document.querySelectorAll('.cat-pill').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Add button feedback
+  document.querySelectorAll('.add-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const orig = this.innerHTML;
+      this.innerHTML = '<i class="bi bi-check2"></i>';
+      this.style.background = 'var(--green-dark)';
+      setTimeout(() => { this.innerHTML = orig; this.style.background = ''; }, 1100);
+    });
+  });
+</script>
+</body>
+</html>

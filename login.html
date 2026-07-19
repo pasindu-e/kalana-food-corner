@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Login — Kalana Food Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    /* ─── Tokens — same as landing page ─────────────────────── */
+    :root {
+      --green:        #16a34a;
+      --green-dark:   #15803d;
+      --green-deeper: #0a3d22;
+      --green-light:  #f0fdf4;
+      --green-mid:    #dcfce7;
+      --green-text:   #166534;
+      --white:        #ffffff;
+      --ink:          #111827;
+      --body:         #374151;
+      --muted:        #6b7280;
+      --border:       #e5e7eb;
+      --border-green: rgba(22, 163, 74, 0.18);
+      --input-bg:     #f9fafb;
+      --radius-sm:    0.5rem;
+      --radius:       0.75rem;
+    }
+
+    /* ─── Reset ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      background: var(--white);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Brand panel (left) ─────────────────────────────────── */
+    .brand {
+      width: 420px; flex-shrink: 0;
+      background: var(--green);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 3rem;
+      position: relative; overflow: hidden;
+    }
+    /* subtle dot pattern */
+    .brand::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    /* decorative circle */
+    .brand::after {
+      content: ''; position: absolute;
+      width: 380px; height: 380px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.12);
+      bottom: -110px; right: -110px;
+      pointer-events: none;
+    }
+
+    .brand-top { position: relative; z-index: 1; }
+
+    .brand-logo {
+      margin-bottom: 3rem;
+    }
+    .brand-logo img {
+      height: 82px; width: auto;
+    }
+
+    .brand-h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2rem; font-weight: 800; color: var(--white);
+      line-height: 1.2; text-wrap: balance; margin-bottom: 0.85rem;
+    }
+    .brand-desc {
+      font-size: 14px; color: rgba(255,255,255,0.72); line-height: 1.72;
+    }
+    .brand-features {
+      margin-top: 2.25rem;
+      display: flex; flex-direction: column; gap: 0.65rem;
+    }
+    .brand-feature {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13.5px; color: rgba(255,255,255,0.82);
+    }
+    .brand-feature-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; flex-shrink: 0; color: var(--white);
+    }
+
+    .brand-bottom { position: relative; z-index: 1; }
+    .brand-version {
+      font-size: 11px; color: rgba(255,255,255,0.4);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── Form panel (right) ─────────────────────────────────── */
+    .form-panel {
+      flex: 1;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .form-wrap {
+      width: 100%; max-width: 400px;
+    }
+
+    /* header */
+    .form-header { margin-bottom: 2rem; }
+    .form-eyebrow {
+      font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.12em; font-weight: 700;
+      color: var(--green); margin-bottom: 0.4rem;
+    }
+    .form-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800; font-size: 1.75rem;
+      color: var(--ink); line-height: 1.2; margin-bottom: 0.35rem;
+    }
+    .form-desc { font-size: 14px; color: var(--muted); }
+
+    /* demo hint */
+    .demo-hint {
+      display: flex; gap: 9px; align-items: flex-start;
+      background: var(--green-light);
+      border: 1.5px solid var(--border-green);
+      border-radius: var(--radius);
+      padding: 0.72rem 0.9rem;
+      font-size: 12.5px; color: var(--green-text);
+      margin-bottom: 1.5rem;
+    }
+    .demo-hint i { color: var(--green); flex-shrink: 0; margin-top: 1px; }
+    .demo-hint code {
+      font-family: 'Courier New', monospace;
+      font-size: 12px; font-weight: 700;
+      background: rgba(22,163,74,0.1);
+      padding: 1px 6px; border-radius: 4px;
+      color: var(--green-text);
+    }
+
+    /* alerts */
+    .alert {
+      display: none; align-items: center; gap: 9px;
+      border-radius: var(--radius);
+      padding: 0.72rem 0.9rem;
+      font-size: 13.5px;
+      margin-bottom: 1.25rem;
+    }
+    .alert.show { display: flex; }
+    .alert-error {
+      background: #fef2f2; border: 1.5px solid #fecaca; color: #dc2626;
+    }
+    .alert-success {
+      background: var(--green-light); border: 1.5px solid #bbf7d0; color: var(--green-dark);
+    }
+
+    /* fields */
+    .field { margin-bottom: 1.15rem; }
+    .field-label {
+      display: block; font-size: 13.5px; font-weight: 600;
+      color: var(--ink); margin-bottom: 0.45rem;
+    }
+    .field-wrap { position: relative; }
+    .field-icon {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); font-size: 1rem; pointer-events: none;
+    }
+    .field-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.72rem 1rem 0.72rem 2.6rem;
+      font-size: 14px; font-family: 'Inter', sans-serif;
+      color: var(--ink); outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -webkit-appearance: none;
+    }
+    .field-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.1);
+      background: var(--white);
+    }
+    .field-input::placeholder { color: var(--muted); opacity: 0.7; }
+
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 1rem; line-height: 1; padding: 3px;
+      transition: color 0.15s;
+    }
+    .pw-toggle:hover { color: var(--ink); }
+
+    /* options row */
+    .options-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .check-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13.5px; color: var(--muted); cursor: pointer;
+    }
+    .check-label input { accent-color: var(--green); width: 15px; height: 15px; }
+    .forgot {
+      font-size: 13.5px; color: var(--green); font-weight: 500;
+      text-decoration: none; transition: color 0.15s;
+    }
+    .forgot:hover { color: var(--green-dark); text-decoration: underline; }
+
+    /* submit */
+    .btn-submit {
+      width: 100%;
+      background: var(--green); color: var(--white);
+      border: none; border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      font-size: 15px; font-weight: 700;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s, box-shadow 0.15s;
+      margin-bottom: 1.25rem;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background: var(--green-dark);
+      box-shadow: 0 4px 16px rgba(22,163,74,0.25);
+    }
+    .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    /* divider */
+    .divider { position: relative; text-align: center; margin: 1.25rem 0; }
+    .divider::before {
+      content: ''; position: absolute;
+      left: 0; right: 0; top: 50%; height: 1px; background: var(--border);
+    }
+    .divider span {
+      position: relative; background: var(--white);
+      padding: 0 1rem; font-size: 12px; color: var(--muted);
+    }
+
+    /* back link */
+    .back-link {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 13.5px; color: var(--muted);
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--green); }
+
+    /* spinner */
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spinning { animation: spin 0.7s linear infinite; display: inline-block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-submit, .field-input { transition: none; }
+    }
+
+    /* ─── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .brand {
+        width: 100%;
+        padding: 1.75rem 1.5rem;
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+      }
+      .brand::after { display: none; }
+      .brand-top { display: flex; align-items: center; gap: 1rem; flex: 1; }
+      .brand-logo { margin-bottom: 0; }
+      .brand-logo img { height: 36px; }
+      .brand-h1, .brand-desc, .brand-features, .brand-bottom { display: none; }
+      .form-panel { padding: 2.5rem 1.25rem; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .form-panel { padding: 2rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Brand panel ───────────────────────────────────────────── -->
+<div class="brand">
+  <div class="brand-top">
+    <div class="brand-logo">
+      <img src="img/logo.png" alt="Kalana Food Corner">
+    </div>
+    <h1 class="brand-h1">Manage your store with confidence</h1>
+    <p class="brand-desc">Sign in to access the POS system, inventory, sales reports, and everything you need to run Kalana Food Corner.</p>
+    <div class="brand-features">
+      <div class="brand-feature">
+        <div class="brand-feature-icon"><i class="bi bi-receipt"></i></div>
+        Point of Sale — fast checkout &amp; payments
+      </div>
+      <div class="brand-feature">
+        <div class="brand-feature-icon"><i class="bi bi-box-seam"></i></div>
+        Live inventory tracking &amp; low-stock alerts
+      </div>
+      <div class="brand-feature">
+        <div class="brand-feature-icon"><i class="bi bi-bar-chart-line"></i></div>
+        Daily sales reports &amp; analytics
+      </div>
+      <div class="brand-feature">
+        <div class="brand-feature-icon"><i class="bi bi-truck"></i></div>
+        Supplier &amp; purchase order management
+      </div>
+    </div>
+  </div>
+  <div class="brand-bottom">
+    <div class="brand-version">Kalana POS System v2.4 &nbsp;·&nbsp; &copy; 2025 Kalana Food Corner</div>
+  </div>
+</div>
+
+<!-- ─── Form panel ────────────────────────────────────────────── -->
+<div class="form-panel">
+  <div class="form-wrap">
+
+    <div class="form-header">
+      <div class="form-eyebrow">Staff Portal</div>
+      <h2 class="form-title">Welcome back</h2>
+      <p class="form-desc">Sign in with your staff credentials to continue.</p>
+    </div>
+
+    <div class="demo-hint">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>Demo credentials — username: <code>admin</code> &nbsp; password: <code>kalana2025</code></span>
+    </div>
+
+    <div class="alert alert-error" id="alertError">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span>Incorrect username or password. Please try again.</span>
+    </div>
+    <div class="alert alert-success" id="alertSuccess">
+      <i class="bi bi-check-circle-fill"></i>
+      <span>Signed in successfully. Launching POS…</span>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label class="field-label" for="username">Username</label>
+        <div class="field-wrap">
+          <i class="bi bi-person field-icon"></i>
+          <input
+            type="text" id="username" class="field-input"
+            placeholder="Enter your username"
+            autocomplete="username" required
+          >
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <div class="field-wrap">
+          <i class="bi bi-lock field-icon"></i>
+          <input
+            type="password" id="password" class="field-input"
+            placeholder="Enter your password"
+            autocomplete="current-password" required
+            style="padding-right:2.75rem;"
+          >
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">
+            <i class="bi bi-eye" id="pwIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="check-label">
+          <input type="checkbox" id="rememberMe">
+          Keep me signed in
+        </label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <i class="bi bi-box-arrow-in-right"></i>
+        Sign In to POS
+      </button>
+    </form>
+
+    <div class="divider"><span>or</span></div>
+
+    <a href="index.html" class="back-link">
+      <i class="bi bi-arrow-left"></i>
+      Back to Kalana Food Corner
+    </a>
+
+  </div>
+</div>
+
+<script>
+  // Password visibility toggle
+  const pwInput = document.getElementById('password');
+  const pwIcon  = document.getElementById('pwIcon');
+  document.getElementById('pwToggle').addEventListener('click', () => {
+    const hidden = pwInput.type === 'password';
+    pwInput.type     = hidden ? 'text' : 'password';
+    pwIcon.className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+  });
+
+  // Static demo login
+  const DEMO_USER = 'admin';
+  const DEMO_PASS = 'kalana2025';
+
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const user  = document.getElementById('username').value.trim();
+    const pass  = document.getElementById('password').value;
+    const btn   = document.getElementById('submitBtn');
+    const errEl = document.getElementById('alertError');
+    const okEl  = document.getElementById('alertSuccess');
+
+    errEl.classList.remove('show');
+    okEl.classList.remove('show');
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-arrow-repeat spinning"></i> Signing in…';
+
+    setTimeout(() => {
+      if (user === DEMO_USER && pass === DEMO_PASS) {
+        okEl.classList.add('show');
+        btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Signed in!';
+        setTimeout(() => { window.location.href = '../POS-UI/dist/index.html'; }, 1200);
+      } else {
+        errEl.classList.add('show');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Sign In to POS';
+      }
+    }, 900);
+  });
+</script>
+</body>
+</html>
